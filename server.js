@@ -10,7 +10,7 @@ const BANK = process.env.BANK_INFO || "";
 const ROOT = path.join(__dirname, "public");
 const DBF = process.env.DB_FILE || path.join(__dirname, "data", "db.json");
 const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(path.dirname(DBF), "uploads");
-const VERSION = "2026-12-30-02";
+const VERSION = "2026-12-30-03";
 let LAST_FIX = 0;
 // Parça üreticisi logoları. Kaynak: github.com/tanchez1236/autoparts-brands-logos-dataset; logolar marka sahiplerine aittir. Panelden yüklenen logo önceliklidir.
 const PART_LOGOS = {"ATE": "/images/uretici/ate.png", "Pierburg": "/images/uretici/pierburg.png", "Bosch": "/images/uretici/bosch.png", "TRW": "/images/uretici/trw.png", "Denso": "/images/uretici/denso.png", "Metelli": "/images/uretici/metelli.png", "Cifam": "/images/uretici/cifam.png", "LPR": "/images/uretici/lpr.png", "Valeo": "/images/uretici/valeo.png", "Brembo": "/images/uretici/brembo.png", "Mahle": "/images/uretici/mahle.png", "Febi": "/images/uretici/febi.png", "Hella": "/images/uretici/hella.png", "VDO": "/images/uretici/vdo.png", "Textar": "/images/uretici/textar.png", "NK": "/images/uretici/nk.png", "FTE": "/images/uretici/fte.png", "Aisin": "/images/uretici/aisin.png", "Meyle": "/images/uretici/meyle.png", "Bilstein": "/images/uretici/bilstein.png", "NGK": "/images/uretici/ngk.png", "SKF": "/images/uretici/skf.png", "Gates": "/images/uretici/gates.png", "INA": "/images/uretici/ina.png", "SNR": "/images/uretici/snr.png", "Monroe": "/images/uretici/monroe.png", "KYB": "/images/uretici/kyb.png", "Elring": "/images/uretici/elring.png", "Magneti Marelli": "/images/uretici/magneti-marelli.png", "Knecht": "/images/uretici/knecht.png", "Filtron": "/images/uretici/filtron.png", "Purflux": "/images/uretici/purflux.png", "UFI": "/images/uretici/ufi.png", "Corteco": "/images/uretici/corteco.png", "Dayco": "/images/uretici/dayco.png", "Swag": "/images/uretici/swag.png", "Topran": "/images/uretici/topran.png", "Mapco": "/images/uretici/mapco.png", "Jurid": "/images/uretici/jurid.png", "Bendix": "/images/uretici/bendix.png", "Lucas": "/images/uretici/lucas.png", "Wabco": "/images/uretici/wabco.png", "Blue Print": "/images/uretici/blue-print.png", "Hitachi": "/images/uretici/hitachi.png", "NTN": "/images/uretici/ntn.png", "Ridex": "/images/uretici/ridex.png", "Moog": "/images/uretici/moog.png", "Bugiad": "/images/uretici/bugiad.png", "Vemo": "/images/uretici/vemo.png", "Vaico": "/images/uretici/vaico.png", "Beru": "/images/uretici/beru.png", "Champion": "/images/uretici/champion.png", "Triscan": "/images/uretici/triscan.png", "Remsa": "/images/uretici/remsa.png", "Icer": "/images/uretici/icer.png", "Bosal": "/images/uretici/bosal.png", "Hengst": "/images/uretici/hengst.png", "Kolbenschmidt": "/images/uretici/kolbenschmidt.png", "WIX": "/images/uretici/wix.png", "Raybestos": "/images/uretici/raybestos.png", "Haldex": "/images/uretici/haldex.png", "Hepu": "/images/uretici/hepu.png", "Metzger": "/images/uretici/metzger.png", "BSG": "/images/uretici/bsg.png", "Teknorot": "/images/uretici/teknorot.png", "Sasic": "/images/uretici/sasic.png", "Frenkit": "/images/uretici/frenkit.png", "Federal-Mogul": "/images/uretici/federal-mogul.png", "Schaeffler": "/images/uretici/schaeffler.png", "Knorr-Bremse": "/images/uretici/knorr-bremse.png", "Mann-Filter": "/images/uretici/mann-filter.png", "Victor Reinz": "/images/uretici/victor-reinz.png", "Continental": "/images/uretici/continental.png", "ZF": "/images/uretici/zf.png", "Budweg": "/images/uretici/budweg.png", "Trucktec": "/images/uretici/trucktec.png", "Autofren": "/images/uretici/autofren.png", "Febi Bilstein": "/images/uretici/febi.png", "Mann": "/images/uretici/mann-filter.png", "Marelli": "/images/uretici/magneti-marelli.png", "Reinz": "/images/uretici/victor-reinz.png", "Budweg Caliper": "/images/uretici/budweg.png", "Trucktec Automotive": "/images/uretici/trucktec.png", "KS": "/images/uretici/kolbenschmidt.png", "Seinsa Autofren": "/images/uretici/autofren.png"};
@@ -3172,6 +3172,17 @@ if (db.duzelt2 !== 1) {
     });
     db.duzelt2 = 1; save(); console.log("Kategori ve araç düzeltmesi:", k);
   } catch (e) { logErr("sunucu", "kategori düzeltmesi", e && (e.stack || e.message)); }
+}
+
+// Bir kereye mahsus: yöneticinin bildirdiği üç ürünün adı ve kategorisi. Elle değiştirilmişse dokunulmaz.
+if (db.duzelt3 !== 1) {
+  try {
+    let k = 0; [["93169288", "93169288 Fren Kiti Ön", "93169288 Ön Fren Diski", "onfrendiskleri"], ["SS20155", "DELPHI SS20155 Fren Abs Hız Sensörü Ön Sol -Sağ", "DELPHI SS20155 Abs Sensörü Kablosu Ön Sol-Sağ", "abstekerlekhizsensorleri"], ["8DK355253051", "HELLA 8DK355253051 Arka Fren Balatası Takım", "HELLA 8DK355253051 Fren İkaz Sensörü Kablosu", "balataikazkablolari"]].forEach(([no, es, ad, kat]) => db.products.forEach(x => {
+      if (!foldS(x.no).endsWith(foldS(no)) || foldS(x.n) !== foldS(es) && foldS(x.n) !== foldS("ORİJİNAL " + es)) return;
+      if (foldS(x.desc) === foldS(x.n)) x.desc = ad; x.n = ad; if (db.categories.some(c => c.id === kat)) { x.cats = [kat]; if (x.c) x.c = kat; } k++;
+    }));
+    db.duzelt3 = 1; save(); console.log("Ad düzeltmesi:", k);
+  } catch (e) { logErr("sunucu", "ad düzeltmesi", e && (e.stack || e.message)); }
 }
 
 // "Çok Yakında" sayfası. 503: Google siteyi geçici kapalı sayar; Render'ın sağlık kontrolüne 200 döner ki dağıtım aksamasın.
