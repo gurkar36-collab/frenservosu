@@ -10,7 +10,7 @@ const BANK = process.env.BANK_INFO || "";
 const ROOT = path.join(__dirname, "public");
 const DBF = process.env.DB_FILE || path.join(__dirname, "data", "db.json");
 const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(path.dirname(DBF), "uploads");
-const VERSION = "2026-12-31-05";
+const VERSION = "2026-12-31-06";
 let LAST_FIX = 0;
 // Parça üreticisi logoları. Kaynak: github.com/tanchez1236/autoparts-brands-logos-dataset; logolar marka sahiplerine aittir. Panelden yüklenen logo önceliklidir.
 const PART_LOGOS = {"ATE": "/images/uretici/ate.png", "Pierburg": "/images/uretici/pierburg.png", "Bosch": "/images/uretici/bosch.png", "TRW": "/images/uretici/trw.png", "Denso": "/images/uretici/denso.png", "Metelli": "/images/uretici/metelli.png", "Cifam": "/images/uretici/cifam.png", "LPR": "/images/uretici/lpr.png", "Valeo": "/images/uretici/valeo.png", "Brembo": "/images/uretici/brembo.png", "Mahle": "/images/uretici/mahle.png", "Febi": "/images/uretici/febi.png", "Hella": "/images/uretici/hella.png", "VDO": "/images/uretici/vdo.png", "Textar": "/images/uretici/textar.png", "NK": "/images/uretici/nk.png", "FTE": "/images/uretici/fte.png", "Aisin": "/images/uretici/aisin.png", "Meyle": "/images/uretici/meyle.png", "Bilstein": "/images/uretici/bilstein.png", "NGK": "/images/uretici/ngk.png", "SKF": "/images/uretici/skf.png", "Gates": "/images/uretici/gates.png", "INA": "/images/uretici/ina.png", "SNR": "/images/uretici/snr.png", "Monroe": "/images/uretici/monroe.png", "KYB": "/images/uretici/kyb.png", "Elring": "/images/uretici/elring.png", "Magneti Marelli": "/images/uretici/magneti-marelli.png", "Knecht": "/images/uretici/knecht.png", "Filtron": "/images/uretici/filtron.png", "Purflux": "/images/uretici/purflux.png", "UFI": "/images/uretici/ufi.png", "Corteco": "/images/uretici/corteco.png", "Dayco": "/images/uretici/dayco.png", "Swag": "/images/uretici/swag.png", "Topran": "/images/uretici/topran.png", "Mapco": "/images/uretici/mapco.png", "Jurid": "/images/uretici/jurid.png", "Bendix": "/images/uretici/bendix.png", "Lucas": "/images/uretici/lucas.png", "Wabco": "/images/uretici/wabco.png", "Blue Print": "/images/uretici/blue-print.png", "Hitachi": "/images/uretici/hitachi.png", "NTN": "/images/uretici/ntn.png", "Ridex": "/images/uretici/ridex.png", "Moog": "/images/uretici/moog.png", "Bugiad": "/images/uretici/bugiad.png", "Vemo": "/images/uretici/vemo.png", "Vaico": "/images/uretici/vaico.png", "Beru": "/images/uretici/beru.png", "Champion": "/images/uretici/champion.png", "Triscan": "/images/uretici/triscan.png", "Remsa": "/images/uretici/remsa.png", "Icer": "/images/uretici/icer.png", "Bosal": "/images/uretici/bosal.png", "Hengst": "/images/uretici/hengst.png", "Kolbenschmidt": "/images/uretici/kolbenschmidt.png", "WIX": "/images/uretici/wix.png", "Raybestos": "/images/uretici/raybestos.png", "Haldex": "/images/uretici/haldex.png", "Hepu": "/images/uretici/hepu.png", "Metzger": "/images/uretici/metzger.png", "BSG": "/images/uretici/bsg.png", "Teknorot": "/images/uretici/teknorot.png", "Sasic": "/images/uretici/sasic.png", "Frenkit": "/images/uretici/frenkit.png", "Federal-Mogul": "/images/uretici/federal-mogul.png", "Schaeffler": "/images/uretici/schaeffler.png", "Knorr-Bremse": "/images/uretici/knorr-bremse.png", "Mann-Filter": "/images/uretici/mann-filter.png", "Victor Reinz": "/images/uretici/victor-reinz.png", "Continental": "/images/uretici/continental.png", "ZF": "/images/uretici/zf.png", "Budweg": "/images/uretici/budweg.png", "Trucktec": "/images/uretici/trucktec.png", "Autofren": "/images/uretici/autofren.png", "Febi Bilstein": "/images/uretici/febi.png", "Mann": "/images/uretici/mann-filter.png", "Marelli": "/images/uretici/magneti-marelli.png", "Reinz": "/images/uretici/victor-reinz.png", "Budweg Caliper": "/images/uretici/budweg.png", "Trucktec Automotive": "/images/uretici/trucktec.png", "KS": "/images/uretici/kolbenschmidt.png", "Seinsa Autofren": "/images/uretici/autofren.png"};
@@ -860,6 +860,7 @@ const pslug = x => { const nm = foldS(x.n), mf = x.mfr || guessMfr(x.no, x.n), p
 const purl = x => "/urun/" + x.id + "-" + pslug(x);
 const ptitle = x => { const nm = foldS(x.n), mf = x.mfr || guessMfr(x.no, x.n), parts = []; if (mf && !nm.includes(foldS(mf))) parts.push(mf); parts.push(x.n); if (x.no && !nm.includes(foldS(x.no)) && !(mf && foldS(x.no).startsWith(foldS(mf.split(" ")[0])) && nm.includes(foldS(x.no).slice(foldS(mf.split(" ")[0]).length)))) parts.push(x.no); return parts.join(" "); };
 const catChain = x => { const ch = []; let c = db.categories.find(k => k.id === (x.cats || [])[0]); while (c && ch.length < 4) { ch.unshift(c); c = c.parent ? db.categories.find(k => k.id === c.parent) : null; } return ch; };
+const orijinalMi = x => /^(orijinal|original|oem|oe|)$/.test(foldS(x.mfr || ""));
 const mfrOf = x => x.mfr || guessMfr(x.no, x.n);
 const absU = u => /^https?:/.test(u) ? u : SITE_URL + u;
 function prodLd(x, full) {
@@ -2061,7 +2062,7 @@ async function tamamlaAra(x) {
   if (!aramaVar()) throw fail(400, "Katalog araması için Render › Environment bölümüne SERPER_API_KEY ya da TAVILY_API_KEY ekleyin");
   const mfr = mfrOf(x), kod = String(x.no).replace(new RegExp("^" + kacis(mfr) + "[\\s:-]+", "i"), "").trim(), ham = kod.replace(/[^A-Za-z0-9]/g, ""), aracEksik = aracEks(x).length > 0;
   if (ham.length < 4) throw fail(422, "Ürün kodu arama için çok kısa");
-  const ck = "T|8|" + crypto.createHash("sha256").update(JSON.stringify([kod, mfr, x.oem, x.ctext, x.compat, !!GEM.key])).digest("base64"), c = serperCache.get(ck);
+  const ck = "T|9|" + crypto.createHash("sha256").update(JSON.stringify([kod, mfr, x.oem, x.ctext, x.compat, !!GEM.key])).digest("base64"), c = serperCache.get(ck);
   if (c && c.t > Date.now() - 6048e5) return { ...c.items[0], hak: 0 }; // aynı ürün 7 gün içinde tekrar sorulursa hak ve kota harcanmaz
   if (bilgiTav() && tavKalan() < 3) throw fail(502, TAV_YAZI); // ürün yarım aranmasın
   let hak = 0; const al = async q => { const s = await webAra(q); hak += s.hak; return s.items; }, tirnak = s => '"' + s.replace(/"/g, "") + '"';
@@ -2122,6 +2123,7 @@ ${[...A, ...OB].map((i, n) => (n + 1) + ") " + i.site + ": " + yazi(i)).join("\n
     const ren = (x.compat || []).length > 0 && x.compat.every(q => /^(renault|dacia)$/.test(foldS(q.brand))), k = c => { const m = motorKodYaz(motorKodOto({ compat: c || [] })) || ""; return ren ? m.split("-").filter(q => /^[A-Z]\d[A-Z]/.test(q)).join("-") : m; }; /* Renault motor kodu K9K, H4D biçimindedir */ R.mkod = k(R.compat); R.ctext = ""; R.compat = []; R.kendi = R.kendi.filter(q => R.mkod.split("-").includes(q)); if (R.kesin) R.kesin = { ctext: "", compat: [], mkod: k(R.kesin.compat) };
   }
   R.oemKesin = R.oem.filter(k => new Set(A.filter(i => gecer(yazi(i), k.replace(/^A(?=\d{10}$)/, ""))).map(i => i.site)).size >= 2); // en az iki ayrı sitede aynı ürünle geçen numara
+  if (tv && orijinalMi(x)) R.oem = R.oemKesin.slice(); // orijinal parçanın kodu zaten OEM'dir; tek sayfada yan yana yazan kardeş kodlar başka parça olabilir
   if (!R.oem.length && !R.ctext && !R.mkod) return { bos: "Kaynaklarda bu ürün için yeni OEM, araç ya da motor kodu yazmıyor", hak };
   serperCache.set(ck, { t: Date.now(), items: [R] }); srpSave(); return R;
 }
@@ -2358,6 +2360,9 @@ async function otoTur() {
 }
 if (TAV.key && OTO.tavKural !== 3) { // arama güçlendi: bugünkü Tavily denemesinde bakılanlar bir kez daha aranır ve 20 ürünlük deneme yeniden başlar
   OTO.tavKural = 3; if (OTO.tav && OTO.tav.n) { for (const i in OTO.bak) if (OTO.bak[i] >= 1798714800000) { delete OTO.bak[i]; for (const o of [OTO.hazir, OTO.supheli]) if (o[i] && !o[i].isci && !o[i].yerel) delete o[i]; } OTO.tav.dene = 0; OTO.tav.bul = 0; delete OTO.tav.onay; OTO.sira = []; OTO.acik = true; OTO.neden = ""; } otoYaz();
+}
+if (OTO.orjKural !== 1) { // orijinal parçalarda tek sayfadan toplu alınmış bekleyen OEM önerileri düşer, araç ve motor bilgisi kalır
+  for (const i of Object.keys(OTO.supheli)) { const h = OTO.supheli[i], x = otoUrun(i); if (!x || h.isci || h.yerel || !orijinalMi(x) || (h.oem || []).length < 3) continue; h.oem = []; if (!h.ctext && !h.mkod) delete OTO.supheli[i]; } OTO.orjKural = 1; otoYaz();
 }
 if (OTO.acik || tekAktif()) otoKur(+process.env.OTO_ILK || 15e3);
 // Yüklenen ürünlerin fotoğrafları: panel açıkken aranır (seçim ve küçültme tarayıcıda yapılır), bulunan siteye konmaz, yöneticinin onayını bekler. Sıra diskte durur, panel yeniden açılınca kaldığı yerden sürer.
