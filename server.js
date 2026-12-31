@@ -10,7 +10,7 @@ const BANK = process.env.BANK_INFO || "";
 const ROOT = path.join(__dirname, "public");
 const DBF = process.env.DB_FILE || path.join(__dirname, "data", "db.json");
 const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(path.dirname(DBF), "uploads");
-const VERSION = "2026-12-31-04";
+const VERSION = "2026-12-31-05";
 let LAST_FIX = 0;
 // Parça üreticisi logoları. Kaynak: github.com/tanchez1236/autoparts-brands-logos-dataset; logolar marka sahiplerine aittir. Panelden yüklenen logo önceliklidir.
 const PART_LOGOS = {"ATE": "/images/uretici/ate.png", "Pierburg": "/images/uretici/pierburg.png", "Bosch": "/images/uretici/bosch.png", "TRW": "/images/uretici/trw.png", "Denso": "/images/uretici/denso.png", "Metelli": "/images/uretici/metelli.png", "Cifam": "/images/uretici/cifam.png", "LPR": "/images/uretici/lpr.png", "Valeo": "/images/uretici/valeo.png", "Brembo": "/images/uretici/brembo.png", "Mahle": "/images/uretici/mahle.png", "Febi": "/images/uretici/febi.png", "Hella": "/images/uretici/hella.png", "VDO": "/images/uretici/vdo.png", "Textar": "/images/uretici/textar.png", "NK": "/images/uretici/nk.png", "FTE": "/images/uretici/fte.png", "Aisin": "/images/uretici/aisin.png", "Meyle": "/images/uretici/meyle.png", "Bilstein": "/images/uretici/bilstein.png", "NGK": "/images/uretici/ngk.png", "SKF": "/images/uretici/skf.png", "Gates": "/images/uretici/gates.png", "INA": "/images/uretici/ina.png", "SNR": "/images/uretici/snr.png", "Monroe": "/images/uretici/monroe.png", "KYB": "/images/uretici/kyb.png", "Elring": "/images/uretici/elring.png", "Magneti Marelli": "/images/uretici/magneti-marelli.png", "Knecht": "/images/uretici/knecht.png", "Filtron": "/images/uretici/filtron.png", "Purflux": "/images/uretici/purflux.png", "UFI": "/images/uretici/ufi.png", "Corteco": "/images/uretici/corteco.png", "Dayco": "/images/uretici/dayco.png", "Swag": "/images/uretici/swag.png", "Topran": "/images/uretici/topran.png", "Mapco": "/images/uretici/mapco.png", "Jurid": "/images/uretici/jurid.png", "Bendix": "/images/uretici/bendix.png", "Lucas": "/images/uretici/lucas.png", "Wabco": "/images/uretici/wabco.png", "Blue Print": "/images/uretici/blue-print.png", "Hitachi": "/images/uretici/hitachi.png", "NTN": "/images/uretici/ntn.png", "Ridex": "/images/uretici/ridex.png", "Moog": "/images/uretici/moog.png", "Bugiad": "/images/uretici/bugiad.png", "Vemo": "/images/uretici/vemo.png", "Vaico": "/images/uretici/vaico.png", "Beru": "/images/uretici/beru.png", "Champion": "/images/uretici/champion.png", "Triscan": "/images/uretici/triscan.png", "Remsa": "/images/uretici/remsa.png", "Icer": "/images/uretici/icer.png", "Bosal": "/images/uretici/bosal.png", "Hengst": "/images/uretici/hengst.png", "Kolbenschmidt": "/images/uretici/kolbenschmidt.png", "WIX": "/images/uretici/wix.png", "Raybestos": "/images/uretici/raybestos.png", "Haldex": "/images/uretici/haldex.png", "Hepu": "/images/uretici/hepu.png", "Metzger": "/images/uretici/metzger.png", "BSG": "/images/uretici/bsg.png", "Teknorot": "/images/uretici/teknorot.png", "Sasic": "/images/uretici/sasic.png", "Frenkit": "/images/uretici/frenkit.png", "Federal-Mogul": "/images/uretici/federal-mogul.png", "Schaeffler": "/images/uretici/schaeffler.png", "Knorr-Bremse": "/images/uretici/knorr-bremse.png", "Mann-Filter": "/images/uretici/mann-filter.png", "Victor Reinz": "/images/uretici/victor-reinz.png", "Continental": "/images/uretici/continental.png", "ZF": "/images/uretici/zf.png", "Budweg": "/images/uretici/budweg.png", "Trucktec": "/images/uretici/trucktec.png", "Autofren": "/images/uretici/autofren.png", "Febi Bilstein": "/images/uretici/febi.png", "Mann": "/images/uretici/mann-filter.png", "Marelli": "/images/uretici/magneti-marelli.png", "Reinz": "/images/uretici/victor-reinz.png", "Budweg Caliper": "/images/uretici/budweg.png", "Trucktec Automotive": "/images/uretici/trucktec.png", "KS": "/images/uretici/kolbenschmidt.png", "Seinsa Autofren": "/images/uretici/autofren.png"};
@@ -1896,7 +1896,7 @@ const TAV_YAZI = "Bu ayki ücretsiz arama hakkı doldu, yeni ayda kendiliğinden
 const serperVar = () => !!SERPER.key && !(OTO.srpBitti > Date.now() - 864e5); // hak bittiyse günde bir kez yeniden denenir
 const tavSay = () => { const a = new Date(Date.now() + 108e5).toISOString().slice(0, 7); if (!OTO.tav) OTO.tav = { ay: a, n: 0, dene: 0 }; if (OTO.tav.ay !== a) { OTO.tav.ay = a; OTO.tav.n = 0; } return OTO.tav; }, tavKalan = () => Math.max(0, TAV.aylik - tavSay().n);
 async function tavWeb(q, kesin) {
-  q = q.slice(0, 380); const ck = "V2|" + (kesin ? 1 : 0) + q, c = serperCache.get(ck); if (c && c.t > Date.now() - 2592e6) return { items: c.items, hak: 0 };
+  q = q.slice(0, 380); const ck = "V3|" + (kesin ? 1 : 0) + q, c = serperCache.get(ck); if (c && c.t > Date.now() - 2592e6) return { items: c.items, hak: 0 };
   if (tavKalan() < 1) throw fail(502, TAV_YAZI); tavSay().n++; otoYaz(); let r, d;
   try { r = await fetch(TAV.url, { method: "POST", headers: { Authorization: "Bearer " + TAV.key, "Content-Type": "application/json" }, body: JSON.stringify({ query: q, search_depth: "basic", max_results: 10, exact_match: !!kesin, include_raw_content: "text" }), signal: AbortSignal.timeout(20000) }); d = await r.json().catch(() => null); }
   catch (e) { throw fail(502, e && e.name === "TimeoutError" ? "Arama servisi (Tavily) zamanında yanıt vermedi" : "Arama servisine (Tavily) bağlanılamadı"); }
@@ -1911,16 +1911,21 @@ async function tavWeb(q, kesin) {
 }
 // Serper yoksa, hakkı bittiyse ya da günlük Serper payı dolduysa bilgi araması Tavily ile sürer (onun sınırı aylıktır)
 const bilgiTav = () => !!TAV.key && (!serperVar() || gunDoldu("a"));
+// Tek ürünün sayfası olmayan adresler: kategori, araç ya da arama listesi. Orada başka parçaların araçları da yazar
+const LISTE_S = /\/(?:car-parts|repuestos|autoteile|pieces-detachees|ricambi-auto|spare-parts|czesci-samochodowe)\/(?!oem\/)(?![^/]+\/p-\d)[^?#]*|\/(?:auto|cars?|search|catalog(?:ue)?|category|kategori)\/[^?#]*$|\/mf-[a-z]|[?&](?:q|search|article|searchbrand|s)=|\/search(?:$|[/?])|_\d{1,3}\.html?$/i;
+const urlKod = (u, k) => { const h = String(k).replace(/[^A-Za-z0-9]/g, "").toLowerCase(); return h.length > 4 && String(u || "").toLowerCase().replace(/[^a-z0-9]/g, "").includes(h); };
+// Kaynak sayılması için kod ya da OEM başlıkta, özette ya da adreste yazmalı; yalnız sayfanın içinde geçmesi yetmez
+const tavUygun = (i, kl) => !LISTE_S.test(i.link || "") && kl.some(k => gecer(i.t, k) || urlKod(i.link, k));
 // Parçanın İngilizce adı ve kodun katalog yazımları: 0204125819 -> 0 204 125 819, 7.02551.20.0 -> 702551200
 const PARCA_EN = [["servo", "brake booster servo"], ["pompa", "brake vacuum pump"], ["diger", "brake master cylinder"], ["frenkaliperleri", "brake caliper"], ["balata", "brake pad set"], ["pabuc", "brake shoe set"], ["disk", "brake disc"], ["sensor", "ABS wheel speed sensor"], ["silindir", "wheel brake cylinder"], ["hortum", "brake hose"], ["kampana", "brake drum"], ["ikaz", "brake pad wear sensor"]];
 const parcaTur = x => { const c = (x.cats || []).join(" "), p = c.includes("kampanabalata") ? ["", "brake shoe set"] : c.includes("ikaz") ? ["", "brake pad wear sensor"] : PARCA_EN.find(q => c.includes(q[0])); return p ? p[1] : "brake part"; };
 const kodYazim = k => { const h = k.replace(/[^A-Za-z0-9]/g, ""), l = [k]; if (/^0\d{9}$/.test(h)) l.push(h.replace(/^(\d)(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3 $4"), h); else if (h !== k) l.push(h); return [...new Set(l)]; };
 // Tavily için arama: önce düz cümle, kodu taşıyan sayfa çıkmazsa kodun öteki yazımı, araç bulunamazsa OEM ile. En çok 3 hak
 async function tavAra(x, mfr, kod, al) {
-  const ad = parcaTur(x), oem = (x.oem || []).filter(o => String(o).length > 5).slice(0, 1), yz = kodYazim(kod), var2 = l => l.filter(i => yz.some(k => gecer(i.t + " " + String(i.raw || "").slice(0, 4000), k))).length;
+  const ad = parcaTur(x), oem = (x.oem || []).filter(o => String(o).length > 5).slice(0, 1), yz = kodYazim(kod), var2 = l => l.filter(i => tavUygun(i, yz)).length;
   let H = await al([mfr, kod, ad, "OEM number compatible vehicles model year engine code"].filter(Boolean).join(" "), false);
   if (var2(H) < 2) H = H.concat(await al('"' + (yz[1] || kod) + '" ' + [mfr, ad].filter(Boolean).join(" "), true));
-  if (aracEks(x).length && oem.length && !H.some(i => { const t = i.t + " " + String(i.raw || "").slice(0, 6000); return (yz.some(k => gecer(t, k)) || gecer(t, oem[0])) && aracAyir(t.slice(0, 3000).replace(/boo?ster/gi, " ")).some(q => q.model); })) H = H.concat(await al('"' + oem[0] + '" ' + ad + " fits vehicles model year engine", true));
+  if (aracEks(x).length && oem.length && !H.filter(i => tavUygun(i, [...yz, ...oem])).some(i => { const t = i.t + " " + String(i.raw || "").slice(0, 6000); return (yz.some(k => gecer(t, k)) || gecer(t, oem[0])) && aracAyir(t.slice(0, 3000).replace(/boo?ster/gi, " ")).some(q => q.model); })) H = H.concat(await al('"' + oem[0] + '" ' + ad + " fits vehicles model year engine", true));
   return H;
 }
 async function webAra(q) {
@@ -2056,7 +2061,7 @@ async function tamamlaAra(x) {
   if (!aramaVar()) throw fail(400, "Katalog araması için Render › Environment bölümüne SERPER_API_KEY ya da TAVILY_API_KEY ekleyin");
   const mfr = mfrOf(x), kod = String(x.no).replace(new RegExp("^" + kacis(mfr) + "[\\s:-]+", "i"), "").trim(), ham = kod.replace(/[^A-Za-z0-9]/g, ""), aracEksik = aracEks(x).length > 0;
   if (ham.length < 4) throw fail(422, "Ürün kodu arama için çok kısa");
-  const ck = "T|7|" + crypto.createHash("sha256").update(JSON.stringify([kod, mfr, x.oem, x.ctext, x.compat, !!GEM.key])).digest("base64"), c = serperCache.get(ck);
+  const ck = "T|8|" + crypto.createHash("sha256").update(JSON.stringify([kod, mfr, x.oem, x.ctext, x.compat, !!GEM.key])).digest("base64"), c = serperCache.get(ck);
   if (c && c.t > Date.now() - 6048e5) return { ...c.items[0], hak: 0 }; // aynı ürün 7 gün içinde tekrar sorulursa hak ve kota harcanmaz
   if (bilgiTav() && tavKalan() < 3) throw fail(502, TAV_YAZI); // ürün yarım aranmasın
   let hak = 0; const al = async q => { const s = await webAra(q); hak += s.hak; return s.items; }, tirnak = s => '"' + s.replace(/"/g, "") + '"';
@@ -2064,7 +2069,7 @@ async function tamamlaAra(x) {
   const tv = bilgiTav(), H = tv ? await tavAra(x, mfr, kod, async (q, k) => { const s = await tavWeb(q, k); hak += s.hak; return s.items; }) : [...await al(tirnak(kod) + (mfr ? " " + mfr : "") + " OEM"), ...await al([kod, ...eskiOem.slice(0, 1)].map(tirnak).join(" OR ") + (mfr ? " " + mfr : "") + " compatible with fit vehicles models year engine")];
   const P0 = platform(x.oem || []); if (!tv && aracEksik && eskiOem.length && !H.some(i => (gecer(i.t, kod) || eskiOem.some(o => gecer(i.t, o))) && aracAyir(i.t.replace(/boo?ster/gi, " ")).some(q => q.model && (!P0 || platformUyar(P0, q.model))))) H.push(...await al(eskiOem.map(tirnak).join(" OR ") + " fits compatible vehicles model year"));
   const TEK = [...new Map(H.map(i => [i.link || i.t, i])).values()], ai = !!GEM.key;
-  if (tv) TEK.forEach(i => { if (!gecer(i.t, kod) && kodYazim(kod).some(k => gecer(i.t + " " + String(i.raw || "").slice(0, 4000), k))) i.t = str(kod + " | " + i.t, 2600); }); // kod sayfanın başında geçiyorsa kaynak sayılır
+  if (tv) { for (let j = TEK.length - 1; j >= 0; j--) if (!tavUygun(TEK[j], [...kodYazim(kod), ...eskiOem])) TEK.splice(j, 1); TEK.forEach(i => { if (!gecer(i.t, kod) && tavUygun(i, kodYazim(kod))) i.t = str(kod + " | " + i.t, 2600); }); } // kodun öteki yazımı da aynı kod sayılır
   const A = sec(TEK.filter(i => gecer(i.t, kod))), OB = ai && aracEksik ? sec(TEK.filter(i => !gecer(i.t, kod) && eskiOem.some(o => gecer(i.t, o)))) : []; // OB: yalnızca mevcut OEM'i geçen kaynak, sadece araç bilgisi için
   if (!A.length && !OB.length) return { bos: "Bu ürün kodunun geçtiği bir kaynak bulunamadı", hak };
   const say = [], oku = new Map(); for (const i of [...A, ...OB]) if (say.length < 5 && i.link && KATALOG.test(i.site) && !say.some(s => s.site === i.site)) say.push(i);
@@ -2106,7 +2111,7 @@ ${[...A, ...OB].map((i, n) => (n + 1) + ") " + i.site + ": " + yazi(i)).join("\n
   }
   { const P = platform([...(x.oem || []), ...oem]); if (P && Array.isArray(l)) l = l.filter(q => q && platformUyar(P, q.model)); }
   const tipler = c => tipSira([...new Set(motorAyir(c).tip.split(", ").filter(Boolean))]).join(", ");
-  const R = { oem: oem.slice(0, 40), ctext: "", compat: [], motor: tipler(x.compat), hak, ai, kendi: [], katalog: [...A, ...OB].some(i => KATALOG.test(i.site)), kaynak: [...A, ...OB].sort((a, b) => oku.has(b) - oku.has(a)).slice(0, 6).map(i => ({ site: i.site, link: i.link, oku: oku.has(i) })) };
+  const R = { oem: oem.slice(0, 40), ctext: "", compat: [], motor: tipler(x.compat), hak, ai, kendi: [], katalog: [...A, ...OB].some(i => KATALOG.test(i.site)), tekSite: tv && new Set([...A, ...OB].map(i => i.site.split(".").slice(-2)[0].replace(/^auto-?doc\d*$/, "autodoc"))).size < 2, kaynak: [...A, ...OB].sort((a, b) => oku.has(b) - oku.has(a)).slice(0, 6).map(i => ({ site: i.site, link: i.link, oku: oku.has(i) })) };
   if (aracEksik) {
     const g = aracDogrula(l, M, ai ? kendi : null);
     if (g.length && (!aracVar(x) || !x.ctext || g.some(e => e.tip.length || e.kod.length))) { const s = aracSatirlari(g, x.compat); R.ctext = s.ctext; R.compat = s.compat; R.motor = tipler(s.compat); R.kendi = kendi.slice(0, 80); }
@@ -2114,7 +2119,7 @@ ${[...A, ...OB].map((i, n) => (n + 1) + ") " + i.site + ": " + yazi(i)).join("\n
     const g2 = ai ? aracDogrula(l, M, null) : g; if (g2.length && (!aracVar(x) || !x.ctext || g2.some(e => e.tip.length || e.kod.length))) { const s = aracSatirlari(g2, x.compat); R.kesin = { ctext: s.ctext, compat: s.compat }; }
   }
   if (aracEks(x).join() === "motor kodu") { // araç listesi tam, yalnızca kod eksik: araçlara dokunulmaz, bulunan kodlar motor kodu alanına önerilir
-    const k = c => motorKodYaz(motorKodOto({ compat: c || [] })); R.mkod = k(R.compat); R.ctext = ""; R.compat = []; R.kendi = R.kendi.filter(q => R.mkod.split("-").includes(q)); if (R.kesin) R.kesin = { ctext: "", compat: [], mkod: k(R.kesin.compat) };
+    const ren = (x.compat || []).length > 0 && x.compat.every(q => /^(renault|dacia)$/.test(foldS(q.brand))), k = c => { const m = motorKodYaz(motorKodOto({ compat: c || [] })) || ""; return ren ? m.split("-").filter(q => /^[A-Z]\d[A-Z]/.test(q)).join("-") : m; }; /* Renault motor kodu K9K, H4D biçimindedir */ R.mkod = k(R.compat); R.ctext = ""; R.compat = []; R.kendi = R.kendi.filter(q => R.mkod.split("-").includes(q)); if (R.kesin) R.kesin = { ctext: "", compat: [], mkod: k(R.kesin.compat) };
   }
   R.oemKesin = R.oem.filter(k => new Set(A.filter(i => gecer(yazi(i), k.replace(/^A(?=\d{10}$)/, ""))).map(i => i.site)).size >= 2); // en az iki ayrı sitede aynı ürünle geçen numara
   if (!R.oem.length && !R.ctext && !R.mkod) return { bos: "Kaynaklarda bu ürün için yeni OEM, araç ya da motor kodu yazmıyor", hak };
@@ -2256,12 +2261,23 @@ function tamamlaYapistir(text) {
   });
   return { ok, bad: bad.slice(0, 500) };
 }
+// Bulunan araç listesi eldekinin yerine geçerken eldeki motor, yıl ve model silinmez: dolu yıl aynen kalır, eski motorlar yenilerle birleşir
+function aracBirlestir(eski, yeni) {
+  const c = yeni.map(q => ({ ...q })), md = q => String(q.model || "").split(/\s*,\s*/).map(foldS).filter(Boolean), mt = q => String(q.engine || "").split(/\s*,\s*/).filter(Boolean); let d = false;
+  (eski || []).filter(q => okBrand(q.brand)).forEach(e => {
+    const M = md(e), l = c.filter(q => foldS(q.brand) === foldS(e.brand) && (!M.length || !md(q).length || md(q).some(m => M.includes(m)))); if (!l.length) { if (M.length) { c.push({ ...e }); d = true; } return; }
+    if (e.from) l.forEach(q => { const to = e.to || 0; if (q.from !== e.from || (q.to || 0) !== to) { q.from = e.from; q.to = to; d = true; } });
+    const v = new Set(l.flatMap(mt).map(foldS)), ek = mt(e).filter(k => !v.has(foldS(k))); if (ek.length) { l[0].engine = [...ek, ...mt(l[0])].join(", "); d = true; }
+    const vm = new Set(c.filter(q => foldS(q.brand) === foldS(e.brand)).flatMap(md)), em = String(e.model || "").split(/\s*,\s*/).filter(m => m && !vm.has(foldS(m))); if (em.length) { l[0].model = [l[0].model, ...em].filter(Boolean).join(", "); d = true; }
+  });
+  return d ? cleanCompat(c) : yeni;
+}
 function tamamlaKaydet(l, kuru) {
   const is = (Array.isArray(l) ? l : []).slice(0, 5000).map(i => ({ i, x: db.products.find(q => q.id === +(i && i.id)) })).filter(o => o.x && eksikMi(o.x)); let n = 0; const yap = [];
   is.forEach(({ i, x }) => {
     const v = new Set([...(x.oem || []), x.no].map(oemAnah)), yeni = []; (Array.isArray(i.oem) ? i.oem : String(i.oem || "").split(/[,;\n]+/)).forEach(k => { k = str(String(k), 40).toUpperCase(); if (!/^[A-Z0-9][A-Z0-9 .\/-]{3,39}$/.test(k) || v.has(oemAnah(k))) return; v.add(oemAnah(k)); yeni.push(k); });
     const o = {}; if (i.mkod && !kodVar(x)) { const k = motorKodYaz(i.mkod); if (k) o.mkod = k; } if (yeni.length && (x.oem || []).length < 50) o.oem = [...(x.oem || []), ...yeni].slice(0, 50); const ct = str(tamMarka(i.ctext), 1500);
-    if (ct && aracEks(x).length) { let c = Array.isArray(i.compat) ? cleanCompat(i.compat) : (g => g.length ? aracSatirlari(g, []).compat : cleanCompat(aracAyir(ct)))(aracOku(ct)); c = c.filter(q => okBrand(q.brand)); const y = { compat: c, ctext: c.length ? aracSatiri(ct, c) : "" }; if (c.length && (!aracVar(x) || !motorVar(x) || !x.ctext || aracEks(y).length < aracEks(x).length)) { Object.assign(o, y); if (kodVar({ compat: c })) delete o.mkod; } } // dolu bir kaydın yerine ancak daha eksiksizi geçer
+    if (ct && aracEks(x).length) { let c = Array.isArray(i.compat) ? cleanCompat(i.compat) : (g => g.length ? aracSatirlari(g, []).compat : cleanCompat(aracAyir(ct)))(aracOku(ct)); c = c.filter(q => okBrand(q.brand)); const c0 = c; if (c.length) c = aracBirlestir(x.compat, c); const y = { compat: c, ctext: c.length ? aracSatiri(c === c0 ? ct : "", c) : "" }; if (c.length && (!aracVar(x) || !motorVar(x) || !x.ctext || aracEks(y).length < aracEks(x).length)) { Object.assign(o, y); if (kodVar({ compat: c })) delete o.mkod; } } // dolu bir kaydın yerine ancak daha eksiksizi geçer
     if (Object.keys(o).length) yap.push({ x, o });
   });
   if (kuru) return yap;
@@ -2297,7 +2313,7 @@ function otoSira() { // önce stokta olanlar, sonra en çok incelenenler
 function otoAyir(x, R) {
   delete OTO.hazir[x.id]; delete OTO.supheli[x.id]; if (R.bos) return;
   const bir = o => { const y = tamamlaKaydet([{ id: x.id, ...o }], true)[0]; return y ? { oem: (y.o.oem || []).filter(k => !(x.oem || []).includes(k)), ctext: y.o.ctext || "", compat: y.o.compat || [], mkod: y.o.mkod || "", kaynak: (R.kaynak || []).slice(0, 4) } : null; };
-  const k = R.kesin || {}, h = R.katalog ? bir({ oem: R.oemKesin || [], ctext: k.ctext || "", compat: k.compat, mkod: k.mkod }) : null;
+  const k = R.kesin || {}, h = R.katalog && !R.tekSite ? bir({ oem: R.oemKesin || [], ctext: k.ctext || "", compat: k.compat, mkod: k.mkod }) : null;
   if (h) OTO.hazir[x.id] = h;
   const s = bir({ oem: R.oem, ctext: R.ctext, compat: R.compat, mkod: R.mkod });
   if (s && (!h || s.oem.length > h.oem.length || s.mkod !== h.mkod || (R.kendi || []).length && densoSatir(s.ctext, s.compat) !== densoSatir(h.ctext, h.compat))) OTO.supheli[x.id] = { ...s, kendi: (R.kendi || []).slice(0, 40) };
@@ -2337,8 +2353,11 @@ async function otoTur() {
   }
   otoIs = false; otoSimdi = ""; otoYaz(); otoKur(ara);
 }
-if (TAV.key && OTO.tavKural !== 2) { // arama güçlendi: bugünkü Tavily denemesinde bakılanlar bir kez daha aranır ve 20 ürünlük deneme yeniden başlar
-  OTO.tavKural = 2; if (OTO.tav && OTO.tav.n) { for (const i in OTO.bak) if (OTO.bak[i] >= 1798714800000) { delete OTO.bak[i]; if (OTO.supheli[i] && !OTO.supheli[i].isci && !OTO.supheli[i].yerel) delete OTO.supheli[i]; } OTO.tav.dene = 0; OTO.tav.bul = 0; delete OTO.tav.onay; OTO.sira = []; OTO.acik = true; OTO.neden = ""; } otoYaz();
+{ // bekleyen eski öneriler de eldeki motor ve yıl silinmeyecek biçimde yenilenir; kazancı kalmayan düşer
+  let k = 0; if (OTO.birKural !== 1) { for (const o of [OTO.hazir, OTO.supheli]) for (const i of Object.keys(o)) { const x = otoUrun(i), h = o[i]; if (!x) { delete o[i]; continue; } if (h.isci || h.yerel || !h.ctext) continue; const y = tamamlaKaydet([{ id: +i, oem: h.oem, ctext: h.ctext, compat: h.compat, mkod: h.mkod }], true)[0]; k++; if (!y) { delete o[i]; continue; } h.ctext = y.o.ctext || ""; h.compat = y.o.compat || []; h.mkod = y.o.mkod || ""; h.oem = (y.o.oem || []).filter(q => !(x.oem || []).includes(q)); } OTO.birKural = 1; otoYaz(); if (k) console.log("Bekleyen öneri yenilendi: " + k); }
+}
+if (TAV.key && OTO.tavKural !== 3) { // arama güçlendi: bugünkü Tavily denemesinde bakılanlar bir kez daha aranır ve 20 ürünlük deneme yeniden başlar
+  OTO.tavKural = 3; if (OTO.tav && OTO.tav.n) { for (const i in OTO.bak) if (OTO.bak[i] >= 1798714800000) { delete OTO.bak[i]; for (const o of [OTO.hazir, OTO.supheli]) if (o[i] && !o[i].isci && !o[i].yerel) delete o[i]; } OTO.tav.dene = 0; OTO.tav.bul = 0; delete OTO.tav.onay; OTO.sira = []; OTO.acik = true; OTO.neden = ""; } otoYaz();
 }
 if (OTO.acik || tekAktif()) otoKur(+process.env.OTO_ILK || 15e3);
 // Yüklenen ürünlerin fotoğrafları: panel açıkken aranır (seçim ve küçültme tarayıcıda yapılır), bulunan siteye konmaz, yöneticinin onayını bekler. Sıra diskte durur, panel yeniden açılınca kaldığı yerden sürer.
