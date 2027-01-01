@@ -10,7 +10,7 @@ const BANK = process.env.BANK_INFO || "";
 const ROOT = path.join(__dirname, "public");
 const DBF = process.env.DB_FILE || path.join(__dirname, "data", "db.json");
 const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(path.dirname(DBF), "uploads");
-const VERSION = "2027-01-01-07";
+const VERSION = "2027-01-01-09";
 let LAST_FIX = 0;
 // Parça üreticisi logoları. Kaynak: github.com/tanchez1236/autoparts-brands-logos-dataset; logolar marka sahiplerine aittir. Panelden yüklenen logo önceliklidir.
 const PART_LOGOS = {"ATE": "/images/uretici/ate.png", "Pierburg": "/images/uretici/pierburg.png", "Bosch": "/images/uretici/bosch.png", "TRW": "/images/uretici/trw.png", "Denso": "/images/uretici/denso.png", "Metelli": "/images/uretici/metelli.png", "Cifam": "/images/uretici/cifam.png", "LPR": "/images/uretici/lpr.png", "Valeo": "/images/uretici/valeo.png", "Brembo": "/images/uretici/brembo.png", "Mahle": "/images/uretici/mahle.png", "Febi": "/images/uretici/febi.png", "Hella": "/images/uretici/hella.png", "VDO": "/images/uretici/vdo.png", "Textar": "/images/uretici/textar.png", "NK": "/images/uretici/nk.png", "FTE": "/images/uretici/fte.png", "Aisin": "/images/uretici/aisin.png", "Meyle": "/images/uretici/meyle.png", "Bilstein": "/images/uretici/bilstein.png", "NGK": "/images/uretici/ngk.png", "SKF": "/images/uretici/skf.png", "Gates": "/images/uretici/gates.png", "INA": "/images/uretici/ina.png", "SNR": "/images/uretici/snr.png", "Monroe": "/images/uretici/monroe.png", "KYB": "/images/uretici/kyb.png", "Elring": "/images/uretici/elring.png", "Magneti Marelli": "/images/uretici/magneti-marelli.png", "Knecht": "/images/uretici/knecht.png", "Filtron": "/images/uretici/filtron.png", "Purflux": "/images/uretici/purflux.png", "UFI": "/images/uretici/ufi.png", "Corteco": "/images/uretici/corteco.png", "Dayco": "/images/uretici/dayco.png", "Swag": "/images/uretici/swag.png", "Topran": "/images/uretici/topran.png", "Mapco": "/images/uretici/mapco.png", "Jurid": "/images/uretici/jurid.png", "Bendix": "/images/uretici/bendix.png", "Lucas": "/images/uretici/lucas.png", "Wabco": "/images/uretici/wabco.png", "Blue Print": "/images/uretici/blue-print.png", "Hitachi": "/images/uretici/hitachi.png", "NTN": "/images/uretici/ntn.png", "Ridex": "/images/uretici/ridex.png", "Moog": "/images/uretici/moog.png", "Bugiad": "/images/uretici/bugiad.png", "Vemo": "/images/uretici/vemo.png", "Vaico": "/images/uretici/vaico.png", "Beru": "/images/uretici/beru.png", "Champion": "/images/uretici/champion.png", "Triscan": "/images/uretici/triscan.png", "Remsa": "/images/uretici/remsa.png", "Icer": "/images/uretici/icer.png", "Bosal": "/images/uretici/bosal.png", "Hengst": "/images/uretici/hengst.png", "Kolbenschmidt": "/images/uretici/kolbenschmidt.png", "WIX": "/images/uretici/wix.png", "Raybestos": "/images/uretici/raybestos.png", "Haldex": "/images/uretici/haldex.png", "Hepu": "/images/uretici/hepu.png", "Metzger": "/images/uretici/metzger.png", "BSG": "/images/uretici/bsg.png", "Teknorot": "/images/uretici/teknorot.png", "Sasic": "/images/uretici/sasic.png", "Frenkit": "/images/uretici/frenkit.png", "Federal-Mogul": "/images/uretici/federal-mogul.png", "Schaeffler": "/images/uretici/schaeffler.png", "Knorr-Bremse": "/images/uretici/knorr-bremse.png", "Mann-Filter": "/images/uretici/mann-filter.png", "Victor Reinz": "/images/uretici/victor-reinz.png", "Continental": "/images/uretici/continental.png", "ZF": "/images/uretici/zf.png", "Budweg": "/images/uretici/budweg.png", "Trucktec": "/images/uretici/trucktec.png", "Autofren": "/images/uretici/autofren.png", "Febi Bilstein": "/images/uretici/febi.png", "Mann": "/images/uretici/mann-filter.png", "Marelli": "/images/uretici/magneti-marelli.png", "Reinz": "/images/uretici/victor-reinz.png", "Budweg Caliper": "/images/uretici/budweg.png", "Trucktec Automotive": "/images/uretici/trucktec.png", "KS": "/images/uretici/kolbenschmidt.png", "Seinsa Autofren": "/images/uretici/autofren.png"};
@@ -115,7 +115,15 @@ if (!db.iletisim) { fillContact(db.settings); db.iletisim = 1; save(); }
 // Yan sanayi üreticileri: ürün tipi her zaman "Eşdeğer" (dosyadan ya da panelden "Orijinal" gelse de)
 const YAN_SANAYI = /^(pierburg|ate|bosch|trw|delphi|valeo|fte|febi ?bilstein|febi|bsg|trucktec|blue ?print|aisin|magneti marelli|brucke|elitcar|4u ?autoparts)$/i;
 // TDK yazımı: ORJINAL / Orjinal → ORİJİNAL. Marka alanında büyük yazılır, ürün adında harf düzeni korunur
-const markaYaz = m => /^or[iıİI]?j[iıİI]nal$/i.test(String(m || "").trim()) ? "ORİJİNAL" : m;
+const markaYaz = m => /^or[iıİI]?j[iıİI]nal$/i.test(String(m || "").trim()) ? "ORİJİNAL" : ITHAL_OEM.test(String(m || "").trim()) && !String(m).trim().replace(ITHAL_OEM, "") ? "İTHAL OEM" : m;
+// İthal OEM ürün: "OEMITHAL 03H145100C", "ITHAL OEM 3M5Q2A451AE" -> marka İTHAL OEM, kod "İTHAL OEM ...". Yalnız "ITHAL" yazan ürünlere dokunulmaz.
+const ITHAL_OEM = /^(?:or[iıİI]?j[iıİI]nal\s+)?(?:oem[\s-]*[iıİI]thal|[iıİI]thal[\s-]*oem)(?![A-Za-z0-9])[\s:_-]*/i;
+function ithalOem(o) {
+  const no = String(o.no || "").trim(), n = String(o.n || "").trim(); if (![no, n, String(o.mfr || "").trim()].some(t => ITHAL_OEM.test(t))) return false;
+  const e = JSON.stringify([o.no, o.n, o.mfr]), ad = t => /^(?:or[iıİI]?j[iıİI]nal\s+)?[iıİI]thal\s/i.test(t) || ITHAL_OEM.test(t) ? "İTHAL OEM " + t.replace(ITHAL_OEM, "").replace(/^(?:or[iıİI]?j[iıİI]nal\s+)?[iıİI]thal\s+/i, "") : t;
+  if (ITHAL_OEM.test(no) && /\d/.test(no.replace(ITHAL_OEM, ""))) o.no = ("İTHAL OEM " + no.replace(ITHAL_OEM, "")).slice(0, 60);
+  if (n) { o.n = ad(n).trim().slice(0, 120); if (o.desc && String(o.desc).trim() === n) o.desc = o.n; } o.mfr = "İTHAL OEM"; return JSON.stringify([o.no, o.n, o.mfr]) !== e;
+}
 const orjDuz = t => String(t || "").replace(/(^|[^A-Za-zÇĞİÖŞÜçğıöşü])(ORJ[Iİ]NAL|ORIJINAL|[Oo]rjinal)(?![A-Za-zÇĞİÖŞÜçğıöşü])/g, (q, a, w) => a + (w === w.toUpperCase() ? "ORİJİNAL" : w[0] === "O" ? "Orijinal" : "orijinal"));
 function tipDuz(tip, mfr, n) { if (YAN_SANAYI.test(String(mfr || "").trim())) return "esdeger"; const m = String(mfr || "").trim(), g = /^(orj[iıİ]nal|or[iıİ]j[iıİ]nal|oem)$/i; return g.test(m) || (!m && g.test(String(n || "").trim().split(/\s+/)[0])) ? "orijinal" : ["orijinal", "esdeger"].includes(tip) ? tip : ""; }
 const isAct = x => !(x.active === false || x.active === 0 || x.active === null || /^(0|false|hay[ıi]r)$/i.test(String(x.active)));
@@ -126,6 +134,7 @@ const isAct = x => !(x.active === false || x.active === 0 || x.active === null |
   // eski sürümün "SERIE" kelimesinden yanlış çıkardığı Tofaş Serçe satırlarını temizle
   db.products.forEach(p => { if (Array.isArray(p.compat) && /serie/i.test(p.ctext || "") && !/ser[cç]e|tofa[sş]/i.test(p.ctext)) p.compat = p.compat.filter(c => !(c && /^tofa/i.test(c.brand || "") && c.model === "Serçe")); });
 }
+if (db.duzelt5 !== 1) db.products.forEach(x => { const orj = /^or[iıİI]?j[iıİI]nal$/i.test(String(x.mfr || "").trim()); if (ithalOem(x) && orj) x.tip = "esdeger"; }); // ada marka eklenmeden önce; kaydı aşağıda (duzelt5)
 db.products.forEach(p => { if (!Array.isArray(p.compat)) p.compat = (p.v || []).map(b => C(b)); delete p.v; if (!Array.isArray(p.oem)) p.oem = []; if (typeof p.desc !== "string") p.desc = ""; if (typeof p.mfr !== "string") p.mfr = ""; p.mfr = markaYaz(p.mfr); if (/orj[iıİI]nal|ORIJINAL/i.test(p.n || "")) p.n = orjDuz(p.n); if (typeof p.ctext !== "string") p.ctext = ""; p.tip = tipDuz(p.tip, p.mfr, p.n); if (!Array.isArray(p.specs)) p.specs = []; if (!Array.isArray(p.imgs)) p.imgs = []; if (!["TRY", "EUR", "USD"].includes(p.cur)) p.cur = "TRY"; if (!(p.disc > 0)) p.disc = 0; if (!(p.kdv >= 0)) p.kdv = 20; if (!Array.isArray(p.cats)) p.cats = p.c ? [p.c] : []; if (!(p.minQty >= 1)) p.minQty = 1; });
 db.categories.forEach(c => { if (typeof c.parent !== "string") c.parent = ""; if (typeof c.home !== "boolean") c.home = !c.parent; if (typeof c.kw !== "string") c.kw = DEF_KW[c.id] || ""; if (typeof c.all !== "boolean") c.all = !c.parent && String(c.name || "").toLocaleLowerCase("tr").trim() === "otomobil" && !db.categories.some(k => k.parent === c.id); });
 
@@ -355,6 +364,7 @@ const trLow = s => String(s || "").toLocaleLowerCase("tr").replace(/ı/g, "i").r
 const SD = ["tedarik", "sinirli", "stokta"]; // panelde elle seçilen stok durumu; boşsa stok adedine göre otomatik
 const sdTxt = x => x.sd === "tedarik" ? "Tedarik sürecinde" : x.stock <= 0 ? "Stokta yok" : x.sd === "sinirli" ? "Sınırlı sayıda stokta" : "Stokta var";
 function cleanProduct(b) {
+  { const q = { no: b.no, n: b.n, mfr: b.mfr, desc: b.desc }; if (ithalOem(q)) b = { ...b, ...q }; }
   const n = String(b.n || "").trim(), no = String(b.no || "").trim(), p = Number(b.p), stock = Number(b.stock), cur = b.cur || "TRY", disc = b.disc === "" || b.disc == null ? 0 : Number(b.disc), kdv = b.kdv === "" || b.kdv == null ? 20 : Number(b.kdv);
   if (n.length < 2 || n.length > 120) return "Ürün adı 2-120 karakter olmalı";
   if (!no || no.length > 60) return "Parça numarası gerekli";
@@ -518,6 +528,7 @@ function importRows(rows, opts) {
   const eskiAl = x => { if (!dry && !yeniId.has(x.id) && !geri.some(q => q.x === x)) geri.push({ x, o: JSON.parse(JSON.stringify(x)) }); };
   rows.forEach((r, i) => {
     if (opts.v === 3 && opts.otoKat === true && r) { r = { ...r, no: kodBitis(r.no) }; if (!r.ctext && !r.brand && !r.model && r.name) { const q = adArac(r.name); if (q) { r.name = q.n; r.ctext = q.a; } } const o = adOzellik(r.name); if (r.ctext) r.ctext = aracTopla(r.ctext); if (r.name) r.name = adBuyuk(o ? o.n : r.name); if (o) { if (!r.specs && o.specs.length) r.specs = o.specs.map(q => q.k + ": " + q.v).join("\n"); } }
+    if (r) { const q = { no: r.no, n: r.name, mfr: r.mfr, desc: r.desc }; if (ithalOem(q)) r = { ...r, no: q.no, name: q.n, mfr: q.mfr, desc: q.desc }; }
     const line = (r && +r._line) || i + 2, no = str(r && r.no, 60);
     if (!no) { errors.push("Satır " + line + ": Parça No boş"); return; }
     let x = g.get(no);
@@ -1009,9 +1020,9 @@ function seoPage(res, kind, key) {
   if (kind === "checkout") { title = "Sipariş | " + firma; desc = "Güvenli sipariş sayfası"; url = SITE_URL + "/odeme"; }
   else if (kind === "hesap") { title = "Hesabım | " + firma; desc = "Siparişlerim, iadelerim ve hesap bilgilerim"; url = SITE_URL + "/hesabim"; }
   else if (kind === "home") {
-    const act = db.products.filter(x => x.active && priceTL(x) != null); let lst = act.slice().sort((a, b) => (b.stock > 0) - (a.stock > 0)).slice(0, 24);
-    ld = [{ "@context": "https://schema.org", "@type": ["AutoPartsStore", "Organization"], name: firma, ...(st.unvan ? { legalName: st.unvan } : {}), url: SITE_URL, logo, image: logo, ...(st.instagram || st.facebook ? { sameAs: [st.instagram, st.facebook].filter(Boolean) } : {}), ...(st.telefon && numAcik() ? { telephone: st.telefon } : {}), ...(st.email ? { email: st.email } : {}), ...(st.adres ? { address: { "@type": "PostalAddress", streetAddress: st.adres, addressCountry: "TR" } } : {}) }, { "@context": "https://schema.org", "@type": "WebSite", name: firma, url: SITE_URL, potentialAction: { "@type": "SearchAction", target: SITE_URL + "/?q={search_term_string}", "query-input": "required name=search_term_string" } }, listLd("Fren servosu ve fren sistemi yedek parçaları", lst)];
-    ssr = ssrList(firma + " – Fren Servosu ve Yedek Parça", desc, act.slice().sort((a, b) => (b.stock > 0) - (a.stock > 0)), "<h2>Kategoriler</h2><ul>" + katSira().filter(c => !c.parent && !c.all && katMenu(c)).map(c => '<li><a href="/kategori/' + hx(c.id) + '">' + hx(c.name) + "</a></li>").join("") + "</ul><h2>Ürünler</h2>");
+    // ürün adı, kodu ve fiyatı ana sayfa kaynağında yer almaz: kod araması ana sayfaya değil ürün sayfasına gitsin. Ürünlere kategori, araç ve marka sayfalarıyla site haritasından ulaşılır
+    ld = [{ "@context": "https://schema.org", "@type": ["AutoPartsStore", "Organization"], name: firma, ...(st.unvan ? { legalName: st.unvan } : {}), url: SITE_URL, logo, image: logo, ...(st.instagram || st.facebook ? { sameAs: [st.instagram, st.facebook].filter(Boolean) } : {}), ...(st.telefon && numAcik() ? { telephone: st.telefon } : {}), ...(st.email ? { email: st.email } : {}), ...(st.adres ? { address: { "@type": "PostalAddress", streetAddress: st.adres, addressCountry: "TR" } } : {}) }, { "@context": "https://schema.org", "@type": "WebSite", name: firma, url: SITE_URL, potentialAction: { "@type": "SearchAction", target: SITE_URL + "/?q={search_term_string}", "query-input": "required name=search_term_string" } }];
+    ssr = ssrList(firma + " – Fren Servosu ve Yedek Parça", desc, [], "<h2>Kategoriler</h2><ul>" + katSira().filter(c => !c.parent && !c.all && katMenu(c)).map(c => '<li><a href="/kategori/' + hx(c.id) + '">' + hx(c.name) + "</a></li>").join("") + "</ul>");
   } else if (kind === "cat") {
     const c = db.categories.find(x => x.id === key); if (!c) return seoPage(res, "home");
     const tr = TUR.find(t => t.c === c.id && turVar(t)); title = (tr ? tr.bas + " Modelleri ve Fiyatları" : c.name) + " | " + firma; desc = tr ? tr.bas + " çeşitleri ve fiyatları: OEM kodu, araç marka modeli veya şasi numarasına göre orijinal ve eşdeğer parçalar. Diğer adları: " + tr.ck + "." : c.name + " yedek parçaları: marka, model ve şasi numarasına göre aracınıza uygun orijinal ve eşdeğer ürünler. " + firma + "."; if (tr) { const l = aracOzet().filter(o => o.t.has(tr) && o.t.get(tr).size > 1); bilgi = tr.bilgi + SECIM + (l.length ? "<h3>Araç markasına göre</h3><p class=\"sl\">" + l.map(o => aLink("/arac/" + o.s + "/" + tr.s, o.ad + " " + tr.ad)).join(" ") + "</p>" : ""); } url = SITE_URL + "/kategori/" + c.id; { const ids = catDesc(c.id); const pl = db.products.filter(x => x.active && priceTL(x) != null && (c.all || (x.cats || []).some(i => ids.includes(i)))); ld = [listLd(c.name, pl)]; ssr = ssrList(c.name + " Yedek Parçaları", desc, pl.sort((a, b) => (b.stock > 0) - (a.stock > 0)), db.categories.filter(k => k.parent === c.id).length ? "<h2>Alt kategoriler</h2><ul>" + db.categories.filter(k => k.parent === c.id).map(k => '<li><a href="/kategori/' + hx(k.id) + '">' + hx(k.name) + "</a></li>").join("") + "</ul><h2>Ürünler</h2>" : ""); }
@@ -3490,6 +3501,12 @@ if (db.duzelt4 !== 1) { // benzinli Mercedes motorları: OM274 -> M274
   let k = 0; db.products.forEach(x => { let d = false; (x.compat || []).forEach(q => { const e = omDuz(q.engine); if (e !== (q.engine || "")) { q.engine = e; d = true; } }); ["ctext", "mkod"].forEach(a => { if (x[a] && omDuz(x[a]) !== x[a]) { x[a] = omDuz(x[a]); d = true; } }); if (d) k++; });
   db.duzelt4 = 1; save(); console.log("Motor kodu yazımı:", k);
 }
+if (db.duzelt5 !== 1) { // İTHAL OEM yazımı: marka, kod ve ad; eşdeğer etiketi; eski marka adı listeden kalkar
+  try {
+    const f = (db.featuredBrands || []).filter(q => markaYaz(q.name) === "İTHAL OEM"); if (f.length) { f[0].name = "İTHAL OEM"; db.featuredBrands = db.featuredBrands.filter(q => q === f[0] || !f.includes(q)); }
+    db.duzelt5 = 1; save();
+  } catch (e) { logErr("sunucu", "ithal oem yazımı", e && (e.stack || e.message)); }
+}
 if (db.duzelt3 !== 1) {
   try {
     let k = 0; [["93169288", "93169288 Fren Kiti Ön", "93169288 Ön Fren Diski", "onfrendiskleri"], ["SS20155", "DELPHI SS20155 Fren Abs Hız Sensörü Ön Sol -Sağ", "DELPHI SS20155 Abs Sensörü Kablosu Ön Sol-Sağ", "abstekerlekhizsensorleri"], ["8DK355253051", "HELLA 8DK355253051 Arka Fren Balatası Takım", "HELLA 8DK355253051 Fren İkaz Sensörü Kablosu", "balataikazkablolari"]].forEach(([no, es, ad, kat]) => db.products.forEach(x => {
@@ -3541,7 +3558,8 @@ http.createServer(async (req, res) => {
     if (p === "/google-feed.xml") return feed(res);
     const km = /^\/kategori\/([a-z0-9-]+)\/?$/.exec(p); if (km) return seoPage(res, "cat", km[1]);
     const am = /^\/arac\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?\/?$/.exec(p); if (am) return seoPage(res, "arac", [am[1], am[2] || ""]);
-    const bm = /^\/marka\/([a-z0-9-]+)\/?$/.exec(p); if (bm) return seoPage(res, "brand", bm[1]);
+    const bm = /^\/marka\/([a-z0-9-]+)\/?$/.exec(p); if (bm && /^(oemithal|oem-ithal|ithaloem)$/.test(bm[1])) { res.writeHead(301, { Location: "/marka/ithal-oem" }); return res.end(); }
+    if (bm) return seoPage(res, "brand", bm[1]);
     if (p === "/sitemap.xml") return sitemap(res);
     const sm = /^\/sitemap-(\d+)\.xml$/.exec(p); if (sm) return sitemap(res, +sm[1]);
     if (p === "/" + SEO.k + ".txt") { res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" }); return res.end(SEO.k); }
